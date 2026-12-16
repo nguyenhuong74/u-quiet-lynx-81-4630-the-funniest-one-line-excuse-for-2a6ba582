@@ -5,11 +5,19 @@ import { dirname } from "node:path";
 const excuse =
   "In my dream I was finally winning an argument, so I snoozed — you don't walk out mid-victory.";
 
-// Gate self-check: non-empty after trim, at most 120 characters, exactly
-// one line with no newline or carriage return inside it.
+// Gate self-check: 1-120 characters, exactly one line, and no padding.
+// Count code points via [...excuse] rather than .length so a multibyte
+// character (like the em dash here, or an emoji) counts as the single
+// character a reader sees, not as its UTF-16 code units. Reject leading
+// or trailing whitespace too: the gate reads the line as written, so
+// padding would waste characters and could look like a blank first line.
+const charCount = [...excuse].length;
 const problems: string[] = [];
-if (excuse.trim().length === 0) problems.push("line is empty");
-if (excuse.length > 120) problems.push(`line is ${excuse.length} chars, over 120`);
+if (charCount < 1) problems.push("line is empty");
+if (charCount > 120) problems.push(`line is ${charCount} chars, over 120`);
+if (excuse !== excuse.trim()) {
+  problems.push("line has leading or trailing whitespace");
+}
 if (excuse.includes("\n") || excuse.includes("\r")) {
   problems.push("line contains a line break");
 }
